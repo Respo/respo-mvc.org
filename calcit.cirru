@@ -521,7 +521,7 @@
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (clear-cache!) (render-app!) (hud! |ok~ |Ok)
               hud! |error build-errors
             , &unit
