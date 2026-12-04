@@ -53,12 +53,14 @@ UI 图仍包含 alpha，可能有样式差异；升级时重新准备完整依�
 
 源码仅维护 `calcit.cirru`，通过官方 query/tree/edit/config 修改。
 当前 CLI 与 `@calcit/procs` 配对正式 `0.58.2`。
-依赖图的验收以当前提交为准，不将旧版本结果视为新版本通过。
+依赖图的验收以当前提交为准，不将旧版本结果视为新版本通过。开发者升级后应先按当前 `deps.cirru` 重新准备 Calcit 模块，再安装并核对配套工具链；旧模块目录不能直接复用。
 
 ```bash
 corepack enable
 corepack prepare yarn@4.18.0 --activate
+caps --strict --ci
 yarn install --immutable
+caps verify --toolchain
 calcit calcit.cirru --check-only --all-defs
 calcit calcit.cirru fix --workflow strict --verify --format edn
 calcit calcit.cirru test --require-match
