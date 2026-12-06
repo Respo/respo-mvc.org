@@ -507,7 +507,7 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
-            when config/dev? $ load-console-formatter!
+            when config/dev? $ calcit.js/load-console-formatter!
             when ssr? $ realize-ssr! (mount-target) (comp-container) dispatch!
             render-app!
             println "|App started."
