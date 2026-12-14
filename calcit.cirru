@@ -49,7 +49,7 @@
           :schema $ quote $ Fn CirruQuote (-> String)
           :tests $ [] $ %{} 'TestEntry (:name |does-not-mutate-syntax)
             :code $ quote $ let
-                code $ parse-cirru-edn "|quote\n  div ({})\n    span ({})"
+                code $ parse-cirru-edn-as "|quote\n  div ({})\n    span ({})" CirruQuote
                 before $ format-cirru-edn code
                 first-render $ format-snippet code
               assert= first-render $ format-snippet code
@@ -94,10 +94,11 @@
                     hint-fn $ Fn Number ContentNode $ -> respo.schema/ChildPair
                     keyed-component idx $ render-item item
               (:snippet code)
-                comp-cirru-snippet (format-snippet code)
-                  Some $ ui-schema/PresentationOptions :class-name
-                    Some $ str-spaced style-code-block style-syntax-theme
-                    , :style None
+                div ({})
+                  comp-cirru-snippet (format-snippet code)
+                    Some $ ui-schema/PresentationOptions :class-name
+                      Some $ str-spaced style-code-block style-syntax-theme
+                      , :style None
               (:tiny-snippet code)
                 div
                   {} $ :class-name style-tiny-snippet-container
@@ -522,8 +523,13 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (clear-cache!) (render-app!) (hud! |ok~ |Ok)
-              hud! |error build-errors
+              do (clear-cache!) (render-app!)
+                let
+                    show-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :js-ffi)
+                  show-ok! |ok~ |Ok
+              let
+                  show-err! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :js-ffi)
+                show-err! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
