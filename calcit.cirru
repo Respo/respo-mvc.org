@@ -21,7 +21,6 @@
                 comp-features
                 keyed-> ({})
                   map-indexed content-data $ fn (idx item)
-                    hint-fn $ Fn Number ContentNode $ -> respo.schema/ChildPair
                     keyed-component idx $ render-item item
               comp-footer
           :examples $ []
@@ -57,7 +56,7 @@
             :tags $ #{} :unit
         'include-file! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro include-file! (path)
-            read-file $ decode-map-as path 'String
+            quasiquote $ include-text ~path
           :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr String
@@ -86,12 +85,10 @@
                 keyed->
                   {} $ :class-name style-card-grid
                   map-indexed xs $ fn (idx item)
-                    hint-fn $ Fn Number ContentNode $ -> respo.schema/ChildPair
                     keyed-component idx $ render-item item
               (:list xs)
                 keyed-> ({})
                   map-indexed xs $ fn (idx item)
-                    hint-fn $ Fn Number ContentNode $ -> respo.schema/ChildPair
                     keyed-component idx $ render-item item
               (:snippet code)
                 div ({})
@@ -473,15 +470,9 @@
           :code $ quote $ def brand-color (hsl 6 80 50)
           :examples $ []
           :schema $ quote String
-        'build-dev? $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defmacro build-dev? ()
-            = |dev $ .unwrap-or (get-env |mode) |dev
-          :examples $ []
-          :schema $ quote $ Macro
-            -> $ Expr Bool
-            :capabilities :env-read
         'dev? $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ def dev? (build-dev?)
+          :code $ quote $ def dev?
+            = |dev $ .unwrap-or (get-env |mode) |dev
           :examples $ []
           :schema $ quote Bool
         'site $ %{} 'CodeEntry (:doc |)
