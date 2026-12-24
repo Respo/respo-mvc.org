@@ -1,6 +1,6 @@
 ## Respo 官网
 
-使用 [Calcit](https://calcit-lang.org/) 与 Respo 构建的静态官网。在线阅读源码（`calcit.cirru`）：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=Respo/respo-mvc.org)。
+使用 [Calcit](https://calcit-lang.org/) 与 Respo 构建的静态官网。在线阅读源码（`calcit.cirru`）：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Respo/respo-mvc.org" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>。
 
 Site https://respo-mvc.org .
 
