@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "@calcit/procs": "0.78.0",
     "cirru-color": "^0.2.4",
     "dayjs": "^1.11.13"
   },
