@@ -25,7 +25,7 @@ https://github.com/calcit-lang/respo-calcit-workflow
 
 ### 使用者影响
 
-开发使用正式 Calcit 与 `@calcit/procs` **0.62.0**，配套 Markdown **0.9.20**、UI **0.16.16**、Respo **0.20.14** 与 JS FFI **0.2.45**。重新安装依赖并构建前端。静态页面、导航和代码片段沿用原内容，静态事件入口使用名义 `DispatchOp`，页面仍无业务派发。
+开发要求 Calcit **>=0.80.1**，配套 Respo **0.21.0**、UI **0.17.0**、Markdown **0.9.30** 与 JS FFI **0.2.55**。首页采用 `respo.hooks`（`bind-states-op`、`use-scroll`）驱动可滚动页面容器，配合 `comp-sticky-bar` 吸顶顶栏与 `comp-back-top` 返回顶部按钮，并更新多态 Hooks（`use-state`、`use-scroll`、`RespoPlugin`、`DomBehavior`）与生态模块概览；局部滚动标记仅保存在内存 `Store` 中，不读写 `localStorage` 存档。
 
 ### 0.32.1 迁移记录
 
@@ -52,7 +52,7 @@ UI 图仍包含 alpha，可能有样式差异；升级时重新准备完整依�
 ### 开发
 
 源码仅维护 `calcit.cirru`，通过官方 query/tree/edit/config 修改。
-当前 CLI 与 `@calcit/procs` 配对正式 `0.62.0`。
+当前要求 Calcit `>=0.80.1` 与 Caps `0.3.1`。
 依赖图的验收以当前提交为准，不将旧版本结果视为新版本通过。开发者升级后应先按当前 `deps.cirru` 重新准备 Calcit 模块，再安装并核对配套工具链；旧模块目录不能直接复用。
 
 ```bash
@@ -75,7 +75,7 @@ CLI 的 once/watch 行为和受保护编辑流程见 [Agents.md](./Agents.md)。
 
 ### 内容与部署
 
-`docs/content.cirru` 保存 25 个顶层内容项，使用具名递归 `ContentNode` 模型，加载时检查完整数据形状。
+`docs/content.cirru` 保存 28 个顶层内容项，使用具名递归 `ContentNode` 模型，加载时检查完整数据形状。
 代码片段通过公开 CirruQuote 转换格式化，不修改运行时内部对象。
 官网没有可编辑状态，不再读写模板的 `workflow` localStorage 存档；已有存档不会被删除。
 

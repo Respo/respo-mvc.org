@@ -9,20 +9,55 @@
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
+        'bind-site-states $ %{} 'CodeEntry
+          :code $ quote $ defn bind-site-states (store)
+            bind-states-op (:states store) make-states-op
+          :schema $ quote $ Fn Store (-> respo.schema/States) (:features :state)
+          :tests $ [] $ %{} 'TestEntry (:name |scroll-hook-dispatches-site-states-op)
+            :code $ quote $ do (clear-all-ephemeral-refs!)
+              let
+                  *store $ ref $ Store :states ({})
+                  d! $ fn (op)
+                    fn-type $ Fn DispatchOp (-> Unit) (:features :io :state)
+                    reset! *store $ next-store @*store op
+                    , &unit
+                  s0 $ use-scroll
+                    >> (bind-site-states @*store) :page-scroll
+                    scroll-options
+                assert= false $ .scrolled? s0
+                sync-scroll-metrics! s0 2 1200 400 d!
+                assert= 2 $ .raw-top s0
+                assert= false $ .scrolled? s0
+                sync-scroll-metrics! s0 48 1200 400 d!
+                let
+                    s1 $ use-scroll
+                      >> (bind-site-states @*store) :page-scroll
+                      scroll-options
+                  assert= true $ .scrolled? s1
+                  .scroll-to-top! s1
+                  assert= 0 $ .raw-top s1
+              clear-all-ephemeral-refs!
+            :tags $ #{} :unit
         'comp-container $ %{} 'CodeEntry
-          :code $ quote $ defcomp comp-container ()
-            div
-              {} $ :class-name css/global
-              comp-header
-              comp-visual
+          :code $ quote $ defcomp comp-container (store)
+            let
+                states $ bind-site-states store
+                page-scroll $ use-scroll (>> states :page-scroll) (scroll-options)
               div
-                {} $ :class-name style-main-container
-                comp-features
-                keyed-> ({})
-                  map-indexed content-data $ fn (idx item)
-                    keyed-component idx $ render-item item
-              comp-footer
-          :schema $ quote $ Fn (-> respo.schema/Component) (:features :state)
+                ->
+                  DomProps :class-name $ Some $ str-spaced css/global style-page-scroll
+                  .attach-behavior page-scroll
+                comp-sticky-bar (comp-header) page-scroll $ ui-schema/opts ui-schema/PresentationOptions :class-name style-sticky-header
+                comp-visual
+                div
+                  {} $ :class-name style-main-container
+                  comp-features
+                  keyed-> ({})
+                    map-indexed content-data $ fn (idx item)
+                      keyed-component idx $ render-item item
+                comp-footer
+                comp-back-top page-scroll $ ui-schema/opts ui-schema/ButtonOptions :class-name style-back-top-pos
+          :schema $ quote $ Fn Store (-> respo.schema/Component) (:features :io :state)
         'comp-footer $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-footer ()
             div
@@ -35,7 +70,7 @@
             parse-cirru-edn-as (include-file! |./docs/content.cirru) (List app.schema/ContentNode)
           :schema $ quote $ List ContentNode
           :tests $ [] $ %{} 'TestEntry (:name |all-site-sections)
-            :code $ quote $ assert= 25 (.len content-data)
+            :code $ quote $ assert= 28 (.len content-data)
             :tags $ #{} :unit
         'format-snippet $ %{} 'CodeEntry
           :code $ quote $ defn format-snippet (code)
@@ -106,6 +141,10 @@
                       (:none) (<> |)
                       (:some description) (<> description style-desc)
           :schema $ quote $ Fn ContentNode (-> respo.schema/Component) (:features :state)
+        'style-back-top-pos $ %{} 'CodeEntry
+          :code $ quote $ defstyle style-back-top-pos
+            {} $ |& $ {} (:position :fixed) (:right |24px) (:bottom |24px) (:z-index 30)
+          :schema $ quote String
         'style-card-grid $ %{} 'CodeEntry
           :code $ quote $ defstyle style-card-grid
             {} $ |& $ {} (:display :grid) (:gap |24px) (:grid-template-columns "|repeat(auto-fit, minmax(320px, 1fr))") (:margin "|24px 0 40px")
@@ -171,6 +210,10 @@
               "|@media (max-width: 720px)" $ {} $ |&
                 {} $ :padding "|0 16px"
           :schema $ quote String
+        'style-page-scroll $ %{} 'CodeEntry
+          :code $ quote $ defstyle style-page-scroll
+            {} $ |& $ {} (:height |100vh) (:width |100%) (:overflow-y :auto)
+          :schema $ quote String
         'style-pair-container $ %{} 'CodeEntry
           :code $ quote $ defstyle style-pair-container
             {} $ |& $ {} (:display :flex) (:flex-wrap :wrap) (:gap |32px) (:margin-bottom |64px) (:align-items :flex-start)
@@ -186,6 +229,13 @@
         'style-pair-right $ %{} 'CodeEntry
           :code $ quote $ defstyle style-pair-right
             {} $ |& $ {} (:flex 2) (:min-width |320px) (:overflow :hidden)
+          :schema $ quote String
+        'style-sticky-header $ %{} 'CodeEntry
+          :code $ quote $ defstyle style-sticky-header
+            {} $ |& $ {} (:height 60) (:width |100%) (:padding "|0 16px")
+              :background-color $ hsl 0 0 100 0.85
+              :backdrop-filter "|blur(8px)"
+              :z-index |999
           :schema $ quote String
         'style-syntax-theme $ %{} 'CodeEntry
           :code $ quote $ defstyle style-syntax-theme
@@ -225,11 +275,13 @@
           respo.comp.space :refer $ =<
           respo-md.comp.md :refer $ comp-md comp-md-block
           app.comp.home :refer $ comp-visual render-link comp-features
-          respo-ui.comp :refer $ comp-cirru-snippet
+          respo-ui.comp :refer $ comp-back-top comp-cirru-snippet comp-sticky-bar
           app.config :refer $ dev? brand-color
           app.comp.header :refer $ comp-header
           respo-ui.schema :as ui-schema
-          app.schema :refer $ ContentNode
+          app.schema :refer $ ContentNode DispatchOp Store make-states-op next-store
+          respo.schema :refer $ DomProps
+          respo.hooks :refer $ bind-states-op clear-all-ephemeral-refs! scroll-options sync-scroll-metrics! use-scroll
     'app.comp.header $ %{} 'FileEntry
       :defs $ {}
         'comp-header $ %{} 'CodeEntry
@@ -240,19 +292,14 @@
                 {} $ :style $ {} (:font-family ui/font-fancy) (:font-weight 300) (:font-size 20)
                 <> |Respo
               div ({})
-                a $ {} (:href |https://github.com/Respo/respo-examples) (:target |_blank) (:class-name style-link) (:inner-text |Examples)
+                a $ {} (:href |https://guide.respo-mvc.org/) (:target |_blank) (:class-name style-link) (:inner-text |Guide)
+                a $ {} (:href |https://github.com/Respo/respo-example.calcit) (:target |_blank) (:class-name style-link) (:inner-text |Examples)
                 a $ {} (:href |https://github.com/Respo/respo.calcit/wiki/API) (:target |_blank) (:class-name style-link) (:inner-text |APIs)
                 a $ {} (:href |https://github.com/Respo) (:target |_blank) (:class-name style-link) (:inner-text |GitHub)
           :schema $ quote $ Fn (-> respo.schema/Component)
         'style-header $ %{} 'CodeEntry
           :code $ quote $ defstyle style-header
-            {} $ |& $ {} (:height 60) (:width |100%) (:display :flex) (:align-items :center) (:justify-content :space-between) (:padding "|0 16px")
-              :border-bottom $ str "|1px solid " $ hsl 0 0 94
-              :background-color $ hsl 0 0 100 0.8
-              :backdrop-filter "|blur(8px)"
-              :position :sticky
-              :top 0
-              :z-index |999
+            {} $ |& $ {} (:width |100%) (:display :flex) (:align-items :center) (:justify-content :space-between)
           :schema $ quote String
         'style-link $ %{} 'CodeEntry
           :code $ quote $ defstyle style-link
@@ -279,10 +326,12 @@
           :code $ quote $ defcomp comp-features ()
             div
               {} $ :class-name app.comp.container/style-card-grid
-              render-feature "|Virtual DOM" "|Lightweight and fast virtual DOM implementation."
-              render-feature "|Calcit Syntax" "|Write React-like apps in indentation-based Lisp."
-              render-feature "|Hot Reloading" "|Instant feedback with reliable hot code swapping."
-              render-feature |CSS-in-JS "|Scoped styles with defstyle macro."
+              render-feature "|Virtual DOM" "|Lightweight diff/patch rendering over immutable Calcit value trees."
+              render-feature "|Calcit & Nominal Types" "|Indentation-based syntax with checked structs, enums, and traits."
+              render-feature "|Polymorphic Hooks" "|Composable respo.hooks (use-state, use-scroll) via RespoPlugin and DomBehavior."
+              render-feature "|Hot Reloading" "|Instant feedback with managed memo frames and reliable hot code swapping."
+              render-feature |CSS-in-Calcit "|Scoped, statically checked styles with the defstyle macro."
+              render-feature "|Rich Ecosystem" "|Ready-to-use UI tokens, Scrollable bars, Markdown, router, alerts, and time-travel."
           :schema $ quote $ Fn (-> respo.schema/Component)
         'comp-visual $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-visual ()
@@ -444,16 +493,21 @@
           respo.util.format :refer $ hsl
     'app.main $ %{} 'FileEntry
       :defs $ {}
+        '*store $ %{} 'CodeEntry
+          :code $ quote $ defref *store
+            Store :states $ {}
+          :schema $ quote $ Ref Store
         'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
-            when config/dev? $ eprintln "|Ignored static-page operation:" op
+            reset! *store $ next-store @*store op
+            render-app!
             , &unit
-          :schema $ quote $ Fn app.schema/DispatchOp (-> Unit) (:features :io)
+          :schema $ quote $ Fn DispatchOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             when config/dev? $ calcit.js/load-console-formatter!
-            when ssr? $ realize-ssr! (mount-target) (comp-container) dispatch!
+            when ssr? $ realize-ssr! (mount-target) (comp-container @*store) dispatch!
             render-app!
             println "|App started."
             , &unit
@@ -477,7 +531,7 @@
         'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
-              fn () $ comp-container
+              fn () $ comp-container @*store
               , dispatch!
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'ssr? $ %{} 'CodeEntry
@@ -493,6 +547,7 @@
           |bottom-tip :default hud!
           js-ffi.browser :as browser
           respo.ffi.browser :as dom
+          app.schema :refer $ DispatchOp Store next-store
     'app.schema $ %{} 'FileEntry
       :defs $ {}
         'ContentNode $ %{} 'CodeEntry
@@ -513,8 +568,33 @@
                   assert |bad-text-payload-rejected $ includes? message "|expected string"
                 (:ok _) (raise "|Invalid text payload was accepted")
               :tags $ #{} :unit
-        'DispatchOp $ %{} 'CodeEntry (:doc "|静态官网的 Respo 事件入口合同；页面不发送业务事件，代表值不发送。")
-          :code $ quote $ defenum DispatchOp (:unhandled)
+        'DispatchOp $ %{} 'CodeEntry
+          :doc "|官网的 Respo 事件入口合同：承载 respo.hooks 局部 UI 与滚动状态更新，无持久化业务存档。"
+          :code $ quote $ defenum DispatchOp
+            :states (List CoordKey) StateNode
           :schema $ quote EnumDef
+        'StateNode $ %{} 'CodeEntry
+          :code $ quote $ defunion StateNode ScrollFlags Bool String Number (List CoordKey) (Map CoordKey StateNode)
+          :schema $ quote UnionDef
+        'Store $ %{} 'CodeEntry
+          :code $ quote $ defstruct Store
+            :states $ Map CoordKey StateNode
+          :schema $ quote StructDef
+        'make-states-op $ %{} 'CodeEntry
+          :code $ quote $ defn make-states-op (cursor state) (DispatchOp :states cursor state)
+          :schema $ quote $ Fn (List CoordKey) StateNode (-> DispatchOp)
+        'next-store $ %{} 'CodeEntry
+          :code $ quote $ defn next-store (store op)
+            match op $
+              :states cursor state
+              let
+                  next-states $ decode-map-as
+                    update-state-tree (:states store) cursor state
+                    Map CoordKey StateNode
+                .assoc store :states next-states
+          :schema $ quote $ Fn Store DispatchOp (-> Store)
       :ns $ %{} 'NsEntry $ :code
-        quote $ ns app.schema
+        quote $ ns app.schema $ :require
+          respo.cursor :refer $ update-state-tree
+          respo.hooks :refer $ ScrollFlags
+          respo.schema :refer $ CoordKey
