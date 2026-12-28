@@ -11,6 +11,7 @@ calcit docs agents --contract
 calcit calcit.cirru query config
 calcit calcit.cirru query context respo.core/defcomp
 calcit calcit.cirru query context respo.core/render-with!
+calcit calcit.cirru query context respo.hooks/use-state
 calcit calcit.cirru query context respo.cursor/update-state-tree
 calcit docs read features/typed-application-boundaries.md --full
 ```
@@ -34,6 +35,16 @@ defcomp 构建 Component；DOM 属性、子节点和 effect 使用安装版本�
 有状态应用通过 operation/updater 更新 Ref，在 watch 回调中重新渲染。render-with! 接受零参数树构建函数，使组件构建位于受管理的 memo 帧内。热替换清理渲染缓存后重新构建；SSR 使用真实挂载目标和公开的 realize-ssr!。无状态页面不需要复制 Reel、定时存档或状态迁移框架。
 
 组件局部状态使用 cursor/update-state-tree 的真实合同。不要假定游标只能是 Tag，或把异构状态树强转成同构 Map；先查询实际接口，再在应用边界 decode 自己的局部状态。
+
+## 多态 Hooks、DOM 行为与生态插件（`respo.hooks`）
+
+Respo 0.21+ 提供显式 cursor 驱动的 `respo.hooks` 体系，新代码与迁移优先遵循以下约定：
+
+- **根部一次绑定 `state-op`**：在应用根入口通过 `respo.hooks/bind-states-op`（使用 Reel 0.12+ 时通过 `reel.typed/bind-reel-states`）绑定状态更新 `Op`，经由 `>>` 自动向下继承；不再使用或新增 `use-*-with` 透传变体。
+- **优先使用 typed Hooks**：用 `respo.hooks/use-state`、`use-text-state`、`use-num-state`、`use-toggle`、`use-disclosure` 与 `use-ref`（配合卸载清理 `clear-ephemeral-refs-under!`）管理局部状态与瞬时引用，替代手工读取 `(:cursor states)` / `(:data states)` 与裸解码样板。
+- **非侵入式 DOM 行为组合**：挂载滚动等无头 DOM 行为（如 `use-scroll`）时，在名义 `respo.schema/DomProps` 上调用 `.attach-behavior`、`.chain-on`、`.chain-ref`，避免覆盖宿主已有 `:ref` 或事件处理器；`respo-ui` 0.17+ 的 `comp-sticky-bar` / `comp-back-top` 直接消费 `Scrollable` Trait。
+- **生态插件统一走 Trait 与名义 Options**：使用 `respo-alerts`（`0.15.0+`）、`respo-message`（`0.5.0+`）、`respo-value`（`0.8.0+`）、`respo-markdown`（`0.9.30+`）与 `form.calcit`（`0.1.0+`）时，通过 `.ui`（`RespoPlugin`）、`.open!` / `.close!` / `.toggle!`（`OverlayOps`）、`.ask!` 及名义 `*Options` Struct 交互。
+- **无头 Native Hook 单测**：用 `respo.hooks/make-hook-sandbox`（或 `make-hook-sandbox-with`）在 definition `:tests` 中验证 Hook 状态流转与派发次数；若项目同时通过 JS Typed-IR 重放 `:tests`，为沙箱测试标注 `:sandbox` / `native-only` tag。
 
 ## 受保护的源码修改
 
