@@ -371,7 +371,7 @@
               {} $ :class-name style-feature-card
               div $ {} (:inner-text title) (:class-name style-feature-title)
               div $ {} (:inner-text desc) (:class-name style-feature-desc)
-          :schema $ quote $ Fn String String (-> respo.schema/Element)
+          :schema $ quote $ Fn String String (-> respo.schema/Element) (:features :io)
         'render-link $ %{} 'CodeEntry
           :code $ quote $ defn render-link (text path target)
             div
@@ -382,7 +382,7 @@
                   :target $ .unwrap-or target |_self
                 button $ {} (:inner-text text)
                   :class-name $ str-spaced css/button style-ghost-button
-          :schema $ quote $ Fn String String (Option String) (-> respo.schema/Element)
+          :schema $ quote $ Fn String String (Option String) (-> respo.schema/Element) (:features :io)
         'style-R $ %{} 'CodeEntry
           :code $ quote $ defstyle style-R
             {}
