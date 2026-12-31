@@ -64,7 +64,7 @@
               {} $ :class-name style-footer
               comp-md-block "|Previously implemented in ClojureScript, check out [cljs.respo-mvc.org](https://cljs.respo-mvc.org/)." $ {}
               render-link |Community |https://github.com/Respo/respo.calcit/wiki/Community None
-          :schema $ quote $ Fn (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'content-data $ %{} 'CodeEntry
           :code $ quote $ def content-data
             parse-cirru-edn-as (include-file! |./docs/content.cirru) (List app.schema/ContentNode)
@@ -140,7 +140,7 @@
                     match desc
                       (:none) (<> |)
                       (:some description) (<> description style-desc)
-          :schema $ quote $ Fn ContentNode (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn ContentNode (-> respo.schema/Component) (:features :io :state)
         'style-back-top-pos $ %{} 'CodeEntry
           :code $ quote $ defstyle style-back-top-pos
             {} $ |& $ {} (:position :fixed) (:right |24px) (:bottom |24px) (:z-index 30)
@@ -296,7 +296,7 @@
                 a $ {} (:href |https://github.com/Respo/respo-example.calcit) (:target |_blank) (:class-name style-link) (:inner-text |Examples)
                 a $ {} (:href |https://github.com/Respo/respo.calcit/wiki/API) (:target |_blank) (:class-name style-link) (:inner-text |APIs)
                 a $ {} (:href |https://github.com/Respo) (:target |_blank) (:class-name style-link) (:inner-text |GitHub)
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'style-header $ %{} 'CodeEntry
           :code $ quote $ defstyle style-header
             {} $ |& $ {} (:width |100%) (:display :flex) (:align-items :center) (:justify-content :space-between)
@@ -332,7 +332,7 @@
               render-feature "|Hot Reloading" "|Instant feedback with managed memo frames and reliable hot code swapping."
               render-feature |CSS-in-Calcit "|Scoped, statically checked styles with the defstyle macro."
               render-feature "|Rich Ecosystem" "|Ready-to-use UI tokens, Scrollable bars, Markdown, router, alerts, and time-travel."
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'comp-visual $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-visual ()
             div
@@ -364,7 +364,7 @@
                   img $ {}
                     :style $ {} $ :vertical-align :middle
                     :src |https://img.shields.io/github/v/release/Respo/respo.calcit
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'render-feature $ %{} 'CodeEntry
           :code $ quote $ defn render-feature (title desc)
             div
